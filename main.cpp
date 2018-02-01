@@ -35,6 +35,7 @@ int main(int argc, char **argv)
     QString sOutPath = QApplication::applicationDirPath();
     QString sAppPath = QApplication::applicationFilePath();
     QString sExecutePath = "";
+    QString sExecuteRelativePath = "";
     QString sExecuteArgs = "";
     bool bUserDefinedOutPath = false;
     bool bSilent = false;
@@ -106,6 +107,13 @@ int main(int argc, char **argv)
         executePathOption.setDefaultValue("");
         parser.addOption(executePathOption);
 
+        // Execute Relative Path
+        QCommandLineOption executeRelativePathOption(QStringList() << "xrelative",
+                                     QCoreApplication::translate("main", "Executible Path, relative to Out Path (-o <path>)"),
+                                     QCoreApplication::translate("main", "path"));
+        executeRelativePathOption.setDefaultValue("");
+        parser.addOption(executeRelativePathOption);
+
         // Execute Arguments
         QCommandLineOption executeArgsOption(QStringList() << "xarg",
                                      QCoreApplication::translate("main", "Executible Arguments"),
@@ -176,6 +184,10 @@ int main(int argc, char **argv)
         if(parser.isSet(executePathOption))
         {
             sExecutePath = parser.value(executePathOption);
+        }
+        if(parser.isSet(executeRelativePathOption))
+        {
+            sExecuteRelativePath = parser.value(executeRelativePathOption);
         }
         if(parser.isSet(executeArgsOption))
         {
@@ -294,6 +306,10 @@ int main(int argc, char **argv)
         if(!sExecutePath.isEmpty())
         {
             LaunchApp(sExecutePath, sExecuteArgs, false);
+        }
+        if(!sExecuteRelativePath.isEmpty())
+        {
+            LaunchApp(sOutPath + "/" + sExecuteRelativePath, sExecuteArgs, false);
         }
 
         if(m_pProgressDlg != NULL)
@@ -445,18 +461,27 @@ bool ActivePID(int nPID, QString sAppName)
     return stdout.contains(QString::number(nPID));
 }
 
-void LaunchApp(QString sAppName, QString sAppArg, bool bWait)
+void LaunchApp(QString sAppPath, QString sAppArg, bool bWait)
 {
-    QString command = sAppName + " " + sAppArg;
+    QString command = "\"" + sAppPath + "\" " + sAppArg;
     QProcess process;
     if(bWait)
     {
         process.execute(command);
-        //process.start(command);
-        //process.waitForFinished();
-        //QString stdout = process.readAllStandardOutput();
-        //QString stderr = process.readAllStandardError();
-        //qInfo(process.readAllStandardOutput());
+        /*
+        process.start(command);
+        process.waitForFinished();
+        QByteArray stdout = process.readAllStandardOutput();
+        QByteArray stderr = process.readAllStandardError();
+        if(!stdout.isEmpty())
+        {
+            qInfo(stdout);
+        }
+        if(!stderr.isEmpty())
+        {
+            qInfo(stderr);
+        }
+        */
     }
     else
     {

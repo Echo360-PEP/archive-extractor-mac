@@ -14,7 +14,7 @@ void Download(QString sURL, QString sDestination);
 void Unzip(QString sArchive, QString sDestination);
 void CreateSFX(QString sSfxPath, QString sAppPath, QString sArchivePath);
 bool ActivePID(int nPID, QString sAppName);
-void LaunchApp(QString sAppName, QString sAppArg, bool bWait);
+void LaunchApp(QString sAppPath, QString sAppArg, bool bWait);
 
 #endif // MAIN_H
 

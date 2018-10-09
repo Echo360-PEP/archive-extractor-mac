@@ -390,7 +390,9 @@ void Unzip(QString sArchive, QString sDestination)
             m_pProgressDlg->update();
             QThread::msleep(50);
         }
-        QString command = "/usr/bin/unzip -qq -o \"" + sArchive + "\" -d \"" + sDestination + "\"";
+        //QString command = "/usr/bin/unzip -qq -o \"" + sArchive + "\" -d \"" + sDestination + "\"";
+        // use ditto to preserve resource forks
+        QString command = "/usr/bin/ditto -xk \"" + sArchive + "\" \"" + sDestination + "\"";
         QProcess process;
         process.start(command);
         process.waitForStarted();

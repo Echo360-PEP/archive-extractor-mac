@@ -300,7 +300,13 @@ int main(int argc, char **argv)
         }
         else
         {
-            Unzip(sAppPath, sOutPath);
+            // extract archive
+            QFile tempFile(QDir().tempPath() + "/archive.temp");
+            QFile fApp(sAppPath);
+            fApp.copy(tempFile.fileName());
+            // Strip SFX stub from the archive
+            LaunchApp("/usr/bin/zip", "-J \"" + tempFile.fileName() + "\"", true);
+            Unzip(tempFile.fileName(), sOutPath);
         }
 
         if(!sExecutePath.isEmpty())
@@ -421,7 +427,8 @@ void Unzip(QString sArchive, QString sDestination)
             gettimeofday(&tvCurrent, NULL);
             if((tvCurrent.tv_sec - tvTime.tv_sec) > 2)
             {
-                if(!ActivePID(nProcessID, "unzip"))
+                //if(!ActivePID(nProcessID, "unzip"))
+                if(!ActivePID(nProcessID, "ditto"))
                 {
                     break;
                 }

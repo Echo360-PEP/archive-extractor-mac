@@ -212,6 +212,10 @@ int main(int argc, char **argv)
         else if(!sArchiveURL.isEmpty())
         {
             QFile file(QDir().tempPath() + "/archive.temp");
+            if(file.exists())
+            {
+                file.remove();
+            }
             Download(sArchiveURL, file.fileName());
             if(file.exists())
             {
@@ -291,6 +295,10 @@ int main(int argc, char **argv)
         else if(!sArchiveURL.isEmpty())
         {
             QFile file(QDir().tempPath() + "/archive.temp");
+            if(file.exists())
+            {
+                file.remove();
+            }
             Download(sArchiveURL, file.fileName());
             if(file.exists())
             {
@@ -300,13 +308,21 @@ int main(int argc, char **argv)
         }
         else
         {
-            // extract archive
-            QFile tempFile(QDir().tempPath() + "/archive.temp");
+            // extract bundled archive
+            QFile file(QDir().tempPath() + "/archive.temp");
+            if(file.exists())
+            {
+                file.remove();
+            }
             QFile fApp(sAppPath);
-            fApp.copy(tempFile.fileName());
-            // Strip SFX stub from the archive
-            LaunchApp("/usr/bin/zip", "-J \"" + tempFile.fileName() + "\"", true);
-            Unzip(tempFile.fileName(), sOutPath);
+            fApp.copy(file.fileName());
+            if(file.exists())
+            {
+                // Strip SFX stub from the archive
+                LaunchApp("/usr/bin/zip", "-J \"" + file.fileName() + "\"", true);
+                Unzip(file.fileName(), sOutPath);
+                file.remove();
+            }
         }
 
         if(!sExecutePath.isEmpty())

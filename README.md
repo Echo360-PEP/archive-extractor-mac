@@ -29,19 +29,69 @@ If run without options it just display a dialog with an indeterminate progressba
 
 ### Dependencies
 - QT 5.10 (only tested staticly linked) http://download.qt.io/official_releases/qt/5.10/5.10.0/single/qt-everywhere-src-5.10.0.tar.xz
+- QT 5.12.3 (only tested staticly linked)
+http://download.qt.io/official_releases/qt/5.12/5.12.3/single/qt-everywhere-src-5.12.3.tar.xz
 
 ### Compile
 * Build QT 5.10 from source for Static Linking:  http://doc.qt.io/qt-5/osx-deployment.html
 
- > ./configure -static -prefix $PWD/qtbase -opensource -nomake examples -nomake tests -debug-and-release
+ > ./configure -static -prefix $PWD/qtbase -opensource -confirm-license -debug-and-release \
+-nomake examples -nomake tests -optimize-size -optimized-qmake -strip \
+-opengl -qt-libpng -qt-zlib -qt-pcre -qt-harfbuzz -qt-freetype \
+-no-openssl -no-libjpeg -no-gif -no-cups -no-iconv -no-qdbus -no-xcb \
+-appstore-compliant  \
+-skip qt3d \
+-skip qtactiveqt \
+-skip qtandroidextras \
+-skip qtcanvas3d \
+-skip qtcharts \
+-skip qtconnectivity \
+-skip qtdatavis3d \
+-skip qtdeclarative \
+-skip qtdoc \
+-skip qtgamepad \
+-skip qtgraphicaleffects \
+-skip qtimageformats \
+-skip qtlocation \
+-skip qtmacextras \
+-skip qtmultimedia \
+-skip qtnetworkauth \
+-skip qtpurchasing \
+-skip qtquickcontrols \
+-skip qtquickcontrols2 \
+-skip qtremoteobjects \
+-skip qtscript \
+-skip qtscxml \
+-skip qtsensors \
+-skip qtserialbus \
+-skip qtserialport \
+-skip qtspeech \
+-skip qtsvg \
+-skip qttools \
+-skip qttranslations \
+-skip qtvirtualkeyboard \
+-skip qtwayland \
+-skip qtwebchannel \
+-skip qtwebengine \
+-skip qtwebglplugin \
+-skip qtwebsockets \
+-skip qtwebview \
+-skip qtwinextras \
+-skip qtx11extras \
+-skip qtxmlpatterns
 
  > make -j4
 
-* Use qmake that was built to generate a Makefile, i.e. ~/qt-everywhere-opensource-src-5.6.0/qtbase/bin/qmake
+* Use qmake that was built to generate a Makefile, i.e. .../qt-everywhere-src-5.10.0/qtbase/bin/qmake
 
  > qmake Progress.pro -r -spec macx-clang CONFIG+=release CONFIG+=x86_64 LIBS+=-dead_strip
-
  > make
+
+or
+
+> /Volumes/T3/qt-everywhere-src-5.12.3/qtbase/bin/qmake -spec macx-clang CONFIG+=release CONFIG+=x86_64 LIBS+=-dead_strip -r extractor.pro
+> CPATH="/opt/local/include" make
+
 
 ### License
 ==============================================================================

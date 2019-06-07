@@ -15,6 +15,7 @@ void Unzip(QString sArchive, QString sDestination);
 void CreateSFX(QString sSfxPath, QString sAppPath, QString sArchivePath);
 bool ActivePID(int nPID, QString sAppName);
 void LaunchApp(QString sAppPath, QString sAppArg, bool bWait);
+void MovePath(QString sFrom, QString sTo);
 
 #endif // MAIN_H
 

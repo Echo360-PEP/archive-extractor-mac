@@ -37,6 +37,8 @@ int main(int argc, char **argv)
     QString sExecutePath = "";
     QString sExecuteRelativePath = "";
     QString sExecuteArgs = "";
+    QString sMoveFromPath = "";
+    QString sMoveToPath = "";
     bool bUserDefinedOutPath = false;
     bool bSilent = false;
     bool bDumpSfxArchive = false;
@@ -121,6 +123,20 @@ int main(int argc, char **argv)
         executeArgsOption.setDefaultValue("");
         parser.addOption(executeArgsOption);
 
+        // Move From Path
+        QCommandLineOption moveFromPath(QStringList() << "movefrom",
+                                     QCoreApplication::translate("main", "Move From Path (relative path)"),
+                                     QCoreApplication::translate("main", "path"));
+        moveFromPath.setDefaultValue("");
+        parser.addOption(moveFromPath);
+
+        // Move To Path
+        QCommandLineOption moveToPath(QStringList() << "moveto",
+                                     QCoreApplication::translate("main", "Move To Path (relative path)"),
+                                     QCoreApplication::translate("main", "path"));
+        moveToPath.setDefaultValue("");
+        parser.addOption(moveToPath);
+
         // Execute Wait
         QCommandLineOption executeWaitOption(QStringList() << "xwait",
                                      QCoreApplication::translate("main", "Wait for Execution to finish"));
@@ -197,11 +213,22 @@ int main(int argc, char **argv)
         {
             bExecuteWait = true;
         }
+        if(parser.isSet(moveFromPath))
+        {
+            sMoveFromPath = parser.value(moveFromPath);
+        }
+        if(parser.isSet(moveToPath))
+        {
+            sMoveToPath = parser.value(moveToPath);
+        }
     }
     catch(...)
     {
         qCritical("caught error: Parsing Commandline...");
     }
+
+    // Move first...
+    MovePath(sMoveFromPath, sMoveToPath);
 
     if(!sSfxPath.isEmpty())
     {
@@ -514,3 +541,17 @@ void LaunchApp(QString sAppPath, QString sAppArg, bool bWait)
     }
 }
 
+void MovePath(QString sFrom, QString sTo)
+{
+    if ((!sFrom.isNull()) && (!sTo.isNull()))
+    {
+        if(QFile::exists(QDir::cleanPath(sFrom)))
+        {
+            if(!QFile::exists(QDir::cleanPath(sTo)))
+            {
+                QDir().mkpath(QDir::cleanPath(sTo + QDir::separator() + ".."));
+                LaunchApp("/bin/mv", "-n \"" + QDir::cleanPath(sFrom) + "\" \"" + QDir::cleanPath(sTo) + "\"", true);
+            }
+        }
+    }
+}

@@ -11,7 +11,8 @@ static bool m_bExiting = false;
 QProgressDialog *m_pProgressDlg = NULL;
 
 void Download(QString sURL, QString sDestination);
-void Unzip(QString sArchive, QString sDestination);
+bool Unzip(QString sArchive, QString sDestination);
+void RefreshAppIcon(QString sExecutable);
 void CreateSFX(QString sSfxPath, QString sAppPath, QString sArchivePath);
 bool ActivePID(int nPID, QString sAppName);
 void LaunchApp(QString sAppPath, QString sAppArg, bool bWait);

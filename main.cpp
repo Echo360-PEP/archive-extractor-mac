@@ -315,9 +315,10 @@ int main(int argc, char **argv)
             m_pProgressDlg->setWindowModality(Qt::WindowModal);
             m_pProgressDlg->setLabelText(sOutPath);
         }
+        bool bExtracted = false;
         if(!sArchivePath.isEmpty())
         {
-            Unzip(sArchivePath, sOutPath);
+            bExtracted = Unzip(sArchivePath, sOutPath);
         }
         else if(!sArchiveURL.isEmpty())
         {
@@ -329,7 +330,7 @@ int main(int argc, char **argv)
             Download(sArchiveURL, file.fileName());
             if(file.exists())
             {
-                Unzip(file.fileName(), sOutPath);
+                bExtracted = Unzip(file.fileName(), sOutPath);
                 file.remove();
             }
         }
@@ -347,17 +348,25 @@ int main(int argc, char **argv)
             {
                 // Strip SFX stub from the archive
                 LaunchApp("/usr/bin/zip", "-J \"" + file.fileName() + "\"", true);
-                Unzip(file.fileName(), sOutPath);
+                bExtracted = Unzip(file.fileName(), sOutPath);
                 file.remove();
             }
         }
 
         if(!sExecutePath.isEmpty())
         {
+            if(bExtracted)
+            {
+                RefreshAppIcon(sExecutePath);
+            }
             LaunchApp(sExecutePath, sExecuteArgs, false);
         }
         if(!sExecuteRelativePath.isEmpty())
         {
+            if(bExtracted)
+            {
+                RefreshAppIcon(sOutPath + "/" + sExecuteRelativePath);
+            }
             LaunchApp(sOutPath + "/" + sExecuteRelativePath, sExecuteArgs, false);
         }
 
@@ -424,7 +433,7 @@ void Download(QString sURL, QString sDestination)
     }
 }
 
-void Unzip(QString sArchive, QString sDestination)
+bool Unzip(QString sArchive, QString sDestination)
 {
     if((!sArchive.isEmpty())&&(!sDestination.isEmpty()))
     {
@@ -444,7 +453,10 @@ void Unzip(QString sArchive, QString sDestination)
         QString command = "/usr/bin/ditto -xk \"" + sArchive + "\" \"" + sDestination + "\"";
         QProcess process;
         process.start(command);
-        process.waitForStarted();
+        if(!process.waitForStarted())
+        {
+            return false;
+        }
         int nProcessID = process.pid();
         while(!process.waitForFinished(12))
         {
@@ -454,7 +466,7 @@ void Unzip(QString sArchive, QString sDestination)
                 {
                     process.kill();
                     process.terminate();
-                    break;
+                    return false;
                 }
                 if(m_pProgressDlg->value() < 100)
                 {
@@ -479,6 +491,37 @@ void Unzip(QString sArchive, QString sDestination)
             }
             QThread::msleep(12);
         }
+        return process.state() == QProcess::NotRunning &&
+               process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
+    }
+    return false;
+}
+
+// Refresh only the application being relaunched; leave its contents and metadata intact.
+void RefreshAppIcon(QString sExecutable)
+{
+    QDir directory = QFileInfo(sExecutable).absoluteDir();
+    while(!directory.dirName().endsWith(".app"))
+    {
+        if(!directory.cdUp())
+        {
+            return;
+        }
+    }
+    QString sBundlePath = directory.absolutePath();
+    if(!QFile::exists(sBundlePath + "/Contents/Info.plist"))
+    {
+        return;
+    }
+    if(QProcess::execute("/usr/bin/touch", QStringList() << sBundlePath) != 0)
+    {
+        qWarning("Unable to refresh application modification time.");
+    }
+    QString sRegister = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
+    if(QFile::exists(sRegister) &&
+       QProcess::execute(sRegister, QStringList() << "-f" << sBundlePath) != 0)
+    {
+        qWarning("Unable to refresh application registration.");
     }
 }
 
